@@ -12,7 +12,7 @@ function main {
 		return
 	fi
 
-	yarn --cwd ../playwright-custom install
+	YARN_YARN_OFFLINE_MIRROR_PRUNING=false yarn --cwd ../playwright-custom install
 
 	local overrides
 
