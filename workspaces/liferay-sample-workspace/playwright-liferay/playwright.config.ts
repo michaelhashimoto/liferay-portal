@@ -6,13 +6,15 @@
 import './loadEnv';
 
 import {defineConfig, devices} from '@playwright/test';
-import {join} from 'path';
+import {basename, dirname, join} from 'path';
 
 import {liferayConfig} from './core/liferayConfig';
 
 const {baseUrl} = liferayConfig.environment;
 
 const outputDir = join(__dirname, 'test-results');
+
+const workspaceName = basename(dirname(__dirname));
 
 export default defineConfig({
 	expect: {
@@ -21,6 +23,7 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	globalSetup: join(__dirname, 'globalSetup.ts'),
 	outputDir,
+	projects: [{name: workspaceName}],
 	reporter: [
 		[
 			'html',

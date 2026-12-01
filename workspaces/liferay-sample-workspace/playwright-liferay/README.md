@@ -68,6 +68,8 @@ Each of these is optional and lives in `playwright-custom`:
 	export default defineConfig({...liferayConfig, timeout: 120 * 1000});
 	```
 
+	Do not replace `projects`. CI selects the tests by the project that `playwright-liferay` names after the workspace.
+
 - `tsconfig.json` extends `playwright-liferay/tsconfig.json` and replaces it for `yarn typecheck`:
 
 	```json
