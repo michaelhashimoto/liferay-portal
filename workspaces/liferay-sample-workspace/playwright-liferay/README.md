@@ -74,3 +74,5 @@ Each of these files is optional:
 		},
 	});
 	```
+
+	Do not replace `projects`. CI selects the tests by the project that `playwright-liferay` names after the workspace.
