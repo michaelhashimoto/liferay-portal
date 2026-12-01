@@ -9,7 +9,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 function main {
 	if [ -f ../playwright-custom/package.json ]
 	then
-		yarn --cwd ../playwright-custom install
+		YARN_YARN_OFFLINE_MIRROR_PRUNING=false yarn --cwd ../playwright-custom install
 	fi
 }
 
