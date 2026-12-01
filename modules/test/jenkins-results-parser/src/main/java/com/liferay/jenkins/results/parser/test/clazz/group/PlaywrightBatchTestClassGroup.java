@@ -704,6 +704,64 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		return null;
 	}
 
+	private String _getPlaywrightVersion(File playwrightBaseDir) {
+		File packageJSONFile = new File(playwrightBaseDir, "package.json");
+
+		String playwrightVersion = _getPlaywrightVersion(
+			packageJSONFile, "devDependencies");
+
+		if (playwrightVersion == null) {
+			playwrightVersion = _getPlaywrightVersion(
+				packageJSONFile, "dependencies");
+		}
+
+		File workspaceDir = _getWorkspaceDir(playwrightBaseDir);
+
+		if (workspaceDir == null) {
+			return playwrightVersion;
+		}
+
+		String liferayOverridesPlaywrightVersion = _getPlaywrightVersion(
+			new File(workspaceDir, "playwright-custom/package.json"),
+			"liferayOverrides");
+
+		if (liferayOverridesPlaywrightVersion != null) {
+			return liferayOverridesPlaywrightVersion;
+		}
+
+		return playwrightVersion;
+	}
+
+	private String _getPlaywrightVersion(File packageJSONFile, String key) {
+		if (!packageJSONFile.exists()) {
+			return null;
+		}
+
+		try {
+			JSONObject packageJSONObject = new JSONObject(
+				JenkinsResultsParserUtil.read(packageJSONFile));
+
+			JSONObject jsonObject = packageJSONObject.optJSONObject(key);
+
+			if (jsonObject == null) {
+				return null;
+			}
+
+			String playwrightVersion = jsonObject.optString("@playwright/test");
+
+			if (JenkinsResultsParserUtil.isNullOrEmpty(playwrightVersion)) {
+				return null;
+			}
+
+			return playwrightVersion;
+		}
+		catch (IOException | JSONException exception) {
+			exception.printStackTrace();
+
+			return null;
+		}
+	}
+
 	private String _getPortalProperty(String propertyName) {
 		File workingDirectory = JenkinsResultsParserUtil.getCanonicalFile(
 			portalGitWorkingDirectory.getWorkingDirectory());
@@ -762,6 +820,19 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 			projectName, Collections.emptyMap());
 
 		return new ArrayList<>(testClassesMap.values());
+	}
+
+	private String _getTestDirPath(File playwrightBaseDir) {
+		String playwrightBaseDirPath =
+			JenkinsResultsParserUtil.getCanonicalPath(playwrightBaseDir);
+		String portalDirPath = JenkinsResultsParserUtil.getCanonicalPath(
+			portalGitWorkingDirectory.getWorkingDirectory());
+
+		if (playwrightBaseDirPath.startsWith(portalDirPath + "/")) {
+			return playwrightBaseDirPath.substring(portalDirPath.length() + 1);
+		}
+
+		return null;
 	}
 
 	private List<String> _getWorkspaceDatabaseTypes(File workspaceDir) {
@@ -1310,6 +1381,9 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				testClassesMaps);
 		}
 
+		String playwrightVersion = _getPlaywrightVersion(playwrightBaseDir);
+		String testDirPath = _getTestDirPath(playwrightBaseDir);
+
 		for (String projectName : projectNames) {
 			if (!_isDatabaseTypeSupported(projectName)) {
 				System.out.println(
@@ -1341,7 +1415,10 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 			PlaywrightSegmentTestClassGroup playwrightSegmentTestClassGroup =
 				(PlaywrightSegmentTestClassGroup)segmentTestClassGroup;
 
+			playwrightSegmentTestClassGroup.setPlaywrightVersion(
+				playwrightVersion);
 			playwrightSegmentTestClassGroup.setProjectName(projectName);
+			playwrightSegmentTestClassGroup.setTestDirPath(testDirPath);
 
 			int axisCount = getAxisCount(testClasses);
 

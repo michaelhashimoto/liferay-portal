@@ -708,6 +708,11 @@ public class PlaywrightBatchTestClassGroupTest
 				"export const config = {\n\tname: '", portalProjectName,
 				"',\n};"));
 
+		String portalPlaywrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(
+			playwrightBaseDir, "devDependencies", portalPlaywrightVersion);
+
 		String portalSpecFilePath = RandomTestUtil.randomString();
 
 		_setPlaywrightJSONObject(
@@ -722,7 +727,16 @@ public class PlaywrightBatchTestClassGroupTest
 		File workspaceDir = new File(
 			workingDirectory, "workspaces/" + workspaceName);
 
+		_writePackageJSON(
+			new File(workspaceDir, "playwright-liferay"), "devDependencies",
+			RandomTestUtil.randomString());
+
 		File workspaceTestDir = new File(workspaceDir, "playwright-custom");
+
+		String workspacePlaywrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(
+			workspaceTestDir, "liferayOverrides", workspacePlaywrightVersion);
 
 		String workspaceSpecFilePath = RandomTestUtil.randomString();
 
@@ -765,6 +779,34 @@ public class PlaywrightBatchTestClassGroupTest
 					new File(playwrightBaseDir, portalSpecFilePath),
 					new File(workspaceTestDir, workspaceSpecFilePath))),
 			testClassFiles);
+
+		Map<String, String> expectedSegmentValues = new HashMap<>();
+
+		expectedSegmentValues.put(
+			portalProjectName,
+			"modules/test/playwright " + portalPlaywrightVersion);
+		expectedSegmentValues.put(
+			workspaceName,
+			JenkinsResultsParserUtil.combine(
+				"workspaces/", workspaceName, "/playwright-liferay ",
+				workspacePlaywrightVersion));
+
+		Map<String, String> segmentValues = new HashMap<>();
+
+		for (SegmentTestClassGroup segmentTestClassGroup :
+				playwrightBatchTestClassGroup.getSegmentTestClassGroups()) {
+
+			PlaywrightSegmentTestClassGroup playwrightSegmentTestClassGroup =
+				(PlaywrightSegmentTestClassGroup)segmentTestClassGroup;
+
+			segmentValues.put(
+				playwrightSegmentTestClassGroup.getProjectName(),
+				JenkinsResultsParserUtil.combine(
+					playwrightSegmentTestClassGroup.getTestDirPath(), " ",
+					playwrightSegmentTestClassGroup.getPlaywrightVersion()));
+		}
+
+		Assert.assertEquals(expectedSegmentValues, segmentValues);
 	}
 
 	@Rule
@@ -1286,6 +1328,23 @@ public class PlaywrightBatchTestClassGroupTest
 		Assert.assertTrue(
 			playwrightJSONObject.toString(),
 			expectedPlaywrightJSONObject.similar(playwrightJSONObject));
+	}
+
+	private void _writePackageJSON(
+			File dir, String key, String playwrightVersion)
+		throws Exception {
+
+		JenkinsResultsParserUtil.write(
+			new File(dir, "package.json"),
+			String.valueOf(
+				new JSONObject(
+				).put(
+					key,
+					new JSONObject(
+					).put(
+						"@playwright/test", playwrightVersion
+					)
+				)));
 	}
 
 	private void _writePlaywrightConfig(File portalDir, String workspaceName)
