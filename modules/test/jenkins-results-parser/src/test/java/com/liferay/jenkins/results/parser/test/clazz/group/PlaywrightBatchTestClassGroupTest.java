@@ -1398,7 +1398,7 @@ public class PlaywrightBatchTestClassGroupTest
 				JenkinsResultsParserUtil.combine(
 					"workspaces/", workspaceName,
 					"/playwright-liferay/playwright.config.ts")),
-			"export default {};");
+			RandomTestUtil.randomString());
 	}
 
 	private void _writeTestProperties(File workingDirectory) throws Exception {
