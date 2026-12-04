@@ -128,11 +128,6 @@ public class PlaywrightSegmentTestClassGroupTest
 			playwrightSegmentTestClassGroup
 		).getProjectName();
 
-		Mockito.doCallRealMethod(
-		).when(
-			playwrightSegmentTestClassGroup
-		).getTestCasePropertiesContent();
-
 		if (testDirPath != null) {
 			Mockito.doReturn(
 				testDirPath
@@ -148,6 +143,11 @@ public class PlaywrightSegmentTestClassGroupTest
 				playwrightSegmentTestClassGroup
 			).getWorkspaceName();
 		}
+
+		Mockito.doCallRealMethod(
+		).when(
+			playwrightSegmentTestClassGroup
+		).getTestCasePropertiesContent();
 
 		return playwrightSegmentTestClassGroup.getTestCasePropertiesContent();
 	}
