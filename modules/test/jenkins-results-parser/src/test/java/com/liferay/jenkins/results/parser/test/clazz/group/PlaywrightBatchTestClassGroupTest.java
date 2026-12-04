@@ -82,11 +82,6 @@ public class PlaywrightBatchTestClassGroupTest
 		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
 			PortalGitWorkingDirectory.class);
 
-		Mockito.doCallRealMethod(
-		).when(
-			playwrightBatchTestClassGroup
-		).getPlaywrightBaseDir();
-
 		File portalDir = temporaryFolder.newFolder();
 
 		Mockito.doReturn(
@@ -94,6 +89,11 @@ public class PlaywrightBatchTestClassGroupTest
 		).when(
 			portalGitWorkingDirectory
 		).getWorkingDirectory();
+
+		Mockito.doCallRealMethod(
+		).when(
+			playwrightBatchTestClassGroup
+		).getPlaywrightBaseDir();
 
 		ReflectionTestUtil.setFieldValue(
 			playwrightBatchTestClassGroup, "portalGitWorkingDirectory",
