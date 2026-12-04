@@ -569,10 +569,10 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				StringUtils.split(playwrightProjectName, ", "));
 		}
 
+		List<String> projectNames = new ArrayList<>();
+
 		JSONObject playwrightJSONObject = _loadPlaywrightJSONObject(
 			getPlaywrightBaseDir());
-
-		List<String> projectNames = new ArrayList<>();
 
 		JSONObject configJSONObject = playwrightJSONObject.getJSONObject(
 			"config");
@@ -1081,9 +1081,9 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				throw runtimeException;
 			}
 
-			String playwrightArgs = "test --list --reporter=json";
-
 			JSONObject playwrightJSONObject = null;
+
+			String playwrightArgs = "test --list --reporter=json";
 
 			if (_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
 				Retryable<JSONObject> retryable = new Retryable<JSONObject>(
