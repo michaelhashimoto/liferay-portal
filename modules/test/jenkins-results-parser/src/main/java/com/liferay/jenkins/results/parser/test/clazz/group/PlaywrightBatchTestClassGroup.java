@@ -613,7 +613,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		File playwrightConfigFile = new File(
 			portalGitWorkingDirectory.getWorkingDirectory(),
 			JenkinsResultsParserUtil.combine(
-				"workspaces", "/", projectName,
+				"workspaces/", projectName,
 				"/playwright-liferay/playwright.config.ts"));
 
 		if (playwrightConfigFile.exists()) {
@@ -1391,10 +1391,11 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				testClassesMaps);
 		}
 
-		boolean hasRunPlaywrightGradleTask = _hasRunPlaywrightGradleTask(
-			playwrightBaseDir);
 		String playwrightVersion = _getPlaywrightVersion(playwrightBaseDir);
 		String testDirPath = _getTestDirPath(playwrightBaseDir);
+
+		boolean hasRunPlaywrightGradleTask = _hasRunPlaywrightGradleTask(
+			playwrightBaseDir);
 
 		for (String projectName : projectNames) {
 			if (!_isDatabaseTypeSupported(projectName)) {
