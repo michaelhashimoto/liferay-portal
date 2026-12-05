@@ -11,10 +11,12 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 import org.json.JSONObject;
 
+import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -79,6 +81,53 @@ public class PortalGitRepositoryJobTest
 	}
 
 	@Test
+	public void testGetPortalGitWorkingDirectory() {
+		Properties buildProperties = new Properties();
+
+		String portalBaseBranchName = RandomTestUtil.randomString();
+		String upstreamBranchName = RandomTestUtil.randomString();
+
+		_testGetPortalGitWorkingDirectory(
+			buildProperties, true, false, portalBaseBranchName,
+			upstreamBranchName);
+
+		buildProperties.setProperty(
+			"portal.base.branch.name[" + upstreamBranchName + "]",
+			upstreamBranchName);
+
+		_testGetPortalGitWorkingDirectory(
+			buildProperties, true, false, portalBaseBranchName,
+			upstreamBranchName);
+
+		buildProperties.setProperty(
+			"portal.base.branch.name[" + upstreamBranchName + "]",
+			portalBaseBranchName);
+
+		_testGetPortalGitWorkingDirectory(
+			buildProperties, true, false, portalBaseBranchName,
+			upstreamBranchName);
+
+		File portalDir = new File(
+			temporaryFolder.getRoot(), RandomTestUtil.randomString());
+
+		buildProperties.setProperty(
+			"portal.dir[" + portalBaseBranchName + "]", portalDir.getPath());
+
+		_testGetPortalGitWorkingDirectory(
+			buildProperties, true, false, portalBaseBranchName,
+			upstreamBranchName);
+
+		Assert.assertTrue(portalDir.mkdirs());
+
+		_testGetPortalGitWorkingDirectory(
+			buildProperties, true, true, portalBaseBranchName,
+			upstreamBranchName);
+		_testGetPortalGitWorkingDirectory(
+			buildProperties, false, false, portalBaseBranchName,
+			upstreamBranchName);
+	}
+
+	@Test
 	public void testGetPortalUpstreamBranchName() {
 		String upstreamBranchName = RandomTestUtil.randomString();
 
@@ -140,6 +189,88 @@ public class PortalGitRepositoryJobTest
 			testEquals(
 				expectedJobPropertiesFiles,
 				portalGitRepositoryJob.getJobPropertiesFiles());
+		}
+	}
+
+	private void _testGetPortalGitWorkingDirectory(
+		Properties buildProperties, boolean ciNode, boolean expectedPrivate,
+		String portalBaseBranchName, String upstreamBranchName) {
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_ciNode", ciNode);
+
+		PortalGitWorkingDirectory privatePortalGitWorkingDirectory =
+			Mockito.mock(PortalGitWorkingDirectory.class);
+
+		PortalGitWorkingDirectory publicPortalGitWorkingDirectory =
+			Mockito.mock(PortalGitWorkingDirectory.class);
+
+		Mockito.doReturn(
+			upstreamBranchName
+		).when(
+			publicPortalGitWorkingDirectory
+		).getUpstreamBranchName();
+
+		Mockito.doReturn(
+			temporaryFolder.getRoot()
+		).when(
+			publicPortalGitWorkingDirectory
+		).getWorkingDirectory();
+
+		try (MockedStatic<GitWorkingDirectoryFactory>
+				gitWorkingDirectoryFactoryMockedStatic = Mockito.mockStatic(
+					GitWorkingDirectoryFactory.class,
+					invocation -> {
+						if (Objects.equals(
+								invocation.getArgument(0),
+								portalBaseBranchName)) {
+
+							return privatePortalGitWorkingDirectory;
+						}
+
+						return publicPortalGitWorkingDirectory;
+					})) {
+
+			PortalGitRepositoryJob portalGitRepositoryJob = Mockito.mock(
+				PortalGitRepositoryJob.class,
+				Mockito.withSettings(
+				).defaultAnswer(
+					Mockito.CALLS_REAL_METHODS
+				).useConstructor(
+					new JSONObject(
+					).put(
+						"build_profile", "dxp"
+					).put(
+						"git_repository_dir", RandomTestUtil.randomString()
+					).put(
+						"job_name", RandomTestUtil.randomString()
+					).put(
+						"upstream_branch_name", upstreamBranchName
+					)
+				));
+
+			if (expectedPrivate) {
+				testSame(
+					privatePortalGitWorkingDirectory,
+					portalGitRepositoryJob.getPortalGitWorkingDirectory());
+
+				Mockito.verify(
+					privatePortalGitWorkingDirectory
+				).setPublicPortalGitWorkingDirectory(
+					publicPortalGitWorkingDirectory
+				);
+			}
+			else {
+				testSame(
+					publicPortalGitWorkingDirectory,
+					portalGitRepositoryJob.getPortalGitWorkingDirectory());
+			}
+		}
+		finally {
+			ReflectionTestUtil.setFieldValue(
+				JenkinsResultsParserUtil.class, "_ciNode", null);
 		}
 	}
 
