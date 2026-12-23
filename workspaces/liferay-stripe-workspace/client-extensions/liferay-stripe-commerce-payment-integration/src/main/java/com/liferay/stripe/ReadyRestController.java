@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * LRCI-8801 TEST ONLY
+ *
  * @author Raymond Augé
  * @author Gregory Amerson
  * @author Brian Wing Shun Chan
