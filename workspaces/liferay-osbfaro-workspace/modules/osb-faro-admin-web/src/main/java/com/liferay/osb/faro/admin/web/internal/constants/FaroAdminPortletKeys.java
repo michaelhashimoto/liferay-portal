@@ -6,6 +6,8 @@
 package com.liferay.osb.faro.admin.web.internal.constants;
 
 /**
+ * LRCI-8801 TEST ONLY
+ *
  * @author Shinn Lok
  */
 public class FaroAdminPortletKeys {
